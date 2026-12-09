@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" width="560" height="400">
+  <defs>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="50%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="560" height="400" rx="32" fill="url(#heroGrad)" fill-opacity="0.12"/>
+  <circle cx="460" cy="80" r="65" fill="#a78bfa" fill-opacity="0.28"/>
+  <circle cx="95" cy="310" r="55" fill="#38bdf8" fill-opacity="0.24"/>
+  <rect x="90" y="75" width="380" height="240" rx="28" fill="white" fill-opacity="0.95"/>
+  <rect x="118" y="104" width="140" height="26" rx="13" fill="#eef2ff"/>
+  <text x="188" y="121" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#4f46e5" text-anchor="middle">XP +120 • STREAK 7</text>
+  <circle cx="390" cy="145" r="46" fill="#f5f3ff"/>
+  <text x="390" y="160" font-size="52" text-anchor="middle">🦉</text>
+  <text x="122" y="185" font-family="Segoe UI, Arial" font-size="24" font-weight="800" fill="#1e1b4b">Master English</text>
+  <text x="122" y="216" font-family="Segoe UI, Arial" font-size="15" fill="#475569">Quizzes • Voice • Treasure Map</text>
+  <rect x="122" y="244" width="316" height="16" rx="8" fill="#e2e8f0"/>
+  <rect x="122" y="244" width="230" height="16" rx="8" fill="url(#heroGrad)"/>
+  <text x="122" y="285" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#7c3aed">Adaptive Level: Intermediate Pathfinder</text>
+</svg>

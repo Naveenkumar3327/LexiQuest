@@ -1,0 +1,14 @@
+{
+  "name": "Lexi Owl Mascot",
+  "states": [
+    "idle",
+    "celebrate",
+    "encourage",
+    "speak"
+  ],
+  "palette": [
+    "#4f46e5",
+    "#7c3aed",
+    "#0ea5e9"
+  ]
+}
