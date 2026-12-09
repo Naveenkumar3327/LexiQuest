@@ -1,26 +1,22 @@
-# LexiQuest — Gamified English Learning Website (MERN Stack — Local Development)
+# LexiQuest 🎮
 
-A full-stack, locally hosted **Gamified English Learning Platform** built with **MongoDB Community Server**, **Express.js**, **React**, and **Node.js** using TypeScript. Designed to run 100% locally with **zero cloud dependencies, zero MongoDB Atlas, and zero paid APIs**.
-
----
+A gamified English learning platform built using the MERN stack. LexiQuest helps learners improve their vocabulary, grammar, and speaking skills through interactive quizzes, adaptive learning, and educational games.
 
 ## Features
 
-- **Landing Page & Auth**: Student registration, JWT access tokens, secure `httpOnly` refresh token cookies, `bcrypt` password hashing, and role-based student/admin protection.
-- **Student Dashboard**: Real-time XP, Coins, Daily Streak, Leaderboard Rank, Adaptive Difficulty, Daily Challenges, and Recharts score visualization.
-- **Beginner / Intermediate / Advanced Levels**: 3 structured proficiency tiers and 18 guided lessons with audio examples.
-- **Local Rule-Based Adaptive Engine**: Deterministic difficulty progression (`>= 80%` step up, `50–79%` maintain, `< 50%` revise & simplify) with weak/strong topic tracking.
-- **Picture-Based Vocabulary Learning**: 108 vocabulary words across 12 categories (`Animals`, `Fruits`, `Vegetables`, `Colors`, `Nature`, `Household items`, `Transportation`, `Education`, `Food`, `Human body`, `Emotions`, `Daily activities`) with locally bundled SVG illustrations, audio playback, and mastery tracking.
-- **Browser Speaking Practice**: Built-in Web Speech API (`SpeechSynthesis` & `SpeechRecognition`) with basic word-matching feedback, retry flow, and friendly browser compatibility notice.
-- **10-Stage Treasure Hunt Game**: Interactive SVG island map with sequential unlocking, riddles, word scrambles, clues, hints, and collectible treasures.
-- **Interactive Quiz Engine**: 21 quizzes featuring multiple-choice, fill-in-the-blank, and picture-match questions with duplicate-reward prevention.
-- **Gamification Suite**: XP, Coins, 12 Achievements, 5 Daily Challenges, Streak System, Leaderboard, and customizable Student Profile.
-- **Admin Studio**: Analytics & reports (Recharts), enrolled student monitoring, and full CRUD management for Vocabulary, Quizzes, and Treasure Hunt stages.
-- **Modern UI/UX**: Indigo, violet, lavender, and sky-blue palette with glassmorphism cards, Framer Motion & GSAP animations, responsive layout, and Dark/Light mode.
+- Interactive English learning levels
+- Picture-based vocabulary learning
+- Adaptive learning system
+- Speaking and pronunciation practice
+- Treasure Hunt game with 10 stages
+- Interactive quizzes
+- XP, coins, achievements, and daily streaks
+- Student dashboard with progress tracking
+- Admin dashboard with content management
+- Dark and Light mode
+- Responsive and animated UI
 
----
-
-## MERN Technology Stack
+## Tech Stack
 
 - **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Framer Motion, GSAP, Rive, React Router DOM, TanStack Query, Zustand, React Hook Form, Zod, Recharts, Lucide React, Axios.
 - **Backend**: Node.js, Express.js, TypeScript, JWT, bcrypt, Zod, Helmet, Cookie Parser, CORS.
@@ -94,25 +90,6 @@ CLIENT_URL=http://localhost:5173
 ACCESS_TOKEN_EXPIRES_IN=15m
 REFRESH_TOKEN_EXPIRES_IN=7d
 ```
-
----
-
-## Deploy the Backend to Render
-
-The repository includes a Render Blueprint (`render.yaml`) for deploying the API as a Node web service.
-
-1. Push the repository to GitHub and create a MongoDB database on MongoDB Atlas (Render does not provide a MongoDB service).
-2. In Atlas, create a database user and allow network access from Render. For services without static outbound IPs, Atlas may require allowing `0.0.0.0/0`; use a strong database password and restrict access further if you have a static outbound IP.
-3. In the Render Dashboard, choose **New → Blueprint**, connect this repository, and apply the `render.yaml` blueprint. Render builds and starts the backend from the `server` directory.
-4. Provide these values when prompted or in the service's **Environment** settings:
-   - `MONGODB_URI`: the Atlas connection string, including the database name `gamified_english_learning`.
-   - `CLIENT_URL`: the exact origin of your deployed frontend (for example, `https://your-frontend.example.com`, with no trailing slash). Set this before using browser-based login.
-   - Render generates `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` for you. Keep them private and do not commit them.
-5. After deployment, check `https://<your-render-service>.onrender.com/api/health`. A healthy response reports `"status": "ok"` and `"database": "connected"`.
-
-The frontend is not deployed by this Blueprint. When deploying it separately, set its `VITE_API_URL` environment variable to `https://<your-render-service>.onrender.com/api` and set `CLIENT_URL` to that frontend's origin in Render. If you change either domain, update the corresponding setting.
-
-**Production warning:** Do not run `npm run seed` or `npm run seed:admin` against the production database. These development seed scripts create accounts with publicly documented passwords.
 
 ---
 
