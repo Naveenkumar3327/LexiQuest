@@ -97,6 +97,25 @@ REFRESH_TOKEN_EXPIRES_IN=7d
 
 ---
 
+## Deploy the Backend to Render
+
+The repository includes a Render Blueprint (`render.yaml`) for deploying the API as a Node web service.
+
+1. Push the repository to GitHub and create a MongoDB database on MongoDB Atlas (Render does not provide a MongoDB service).
+2. In Atlas, create a database user and allow network access from Render. For services without static outbound IPs, Atlas may require allowing `0.0.0.0/0`; use a strong database password and restrict access further if you have a static outbound IP.
+3. In the Render Dashboard, choose **New → Blueprint**, connect this repository, and apply the `render.yaml` blueprint. Render builds and starts the backend from the `server` directory.
+4. Provide these values when prompted or in the service's **Environment** settings:
+   - `MONGODB_URI`: the Atlas connection string, including the database name `gamified_english_learning`.
+   - `CLIENT_URL`: the exact origin of your deployed frontend (for example, `https://your-frontend.example.com`, with no trailing slash). Set this before using browser-based login.
+   - Render generates `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` for you. Keep them private and do not commit them.
+5. After deployment, check `https://<your-render-service>.onrender.com/api/health`. A healthy response reports `"status": "ok"` and `"database": "connected"`.
+
+The frontend is not deployed by this Blueprint. When deploying it separately, set its `VITE_API_URL` environment variable to `https://<your-render-service>.onrender.com/api` and set `CLIENT_URL` to that frontend's origin in Render. If you change either domain, update the corresponding setting.
+
+**Production warning:** Do not run `npm run seed` or `npm run seed:admin` against the production database. These development seed scripts create accounts with publicly documented passwords.
+
+---
+
 ## Installation, Seeding & Running Locally
 
 1. **Install all dependencies**:
