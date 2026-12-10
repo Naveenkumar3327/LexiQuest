@@ -139,6 +139,7 @@ Check `https://<your-render-service>.onrender.com/api/health` after deployment. 
 
 ## Local API Endpoints
 
+- `GET /` — API status and health-check URL
 - `GET /api/health` — Backend & local MongoDB connectivity check
 - `POST /api/auth/register` | `POST /api/auth/login` | `POST /api/auth/refresh` | `POST /api/auth/logout`
 - `GET /api/auth/me` | `PATCH /api/auth/profile` | `POST /api/auth/verify-local`

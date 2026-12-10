@@ -26,6 +26,13 @@ afterAll(async () => {
 });
 
 describe('Gamified English Learning API (Local MongoDB)', () => {
+  it('GET / returns API information instead of a not-found response', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.healthCheck).toBe('/api/health');
+  });
+
   it('GET /api/health confirms local MongoDB connection', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
