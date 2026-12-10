@@ -109,22 +109,18 @@ Check `https://<your-render-service>.onrender.com/api/health` after deployment. 
 
 ---
 
-## Deploy the Frontend to Render
+## Deploy the Frontend to Vercel
 
-The production frontend is configured to call `https://lexiquest-1-3k5c.onrender.com/api` through `client/.env.production`. This URL is public configuration, not a secret.
+The production frontend calls the Render backend at `https://lexiquest-1-3k5c.onrender.com/api`, configured in `client/.env.production`. `client/vercel.json` sends app routes to `index.html` so React Router works when a page is refreshed or opened directly.
 
-1. Push the repository to GitHub.
-2. In Render, choose **New → Static Site** and connect `Naveenkumar3327/LexiQuest`.
-3. Configure the static site:
-   - **Root Directory:** `client`
-   - **Build Command:** `npm ci --include=dev && npm run build`
-   - **Publish Directory:** `dist`
-4. Create the site and wait for its first deploy. Render will provide a frontend URL such as `https://<your-frontend>.onrender.com`.
-5. In your backend Web Service, open **Environment** and set `CLIENT_URL` to that exact frontend origin (for example, `https://<your-frontend>.onrender.com`, with no trailing slash). Save the change and let Render redeploy the backend. This is required for browser API requests and login cookies.
-6. In the static site's **Redirects/Rewrites** settings, add a rewrite from `/*` to `/index.html` so direct visits and refreshes on React Router pages work.
-7. Verify the frontend at its Render URL and confirm the backend health endpoint at `https://lexiquest-1-3k5c.onrender.com/api/health`.
+1. Push the repository to GitHub, then import `Naveenkumar3327/LexiQuest` into Vercel.
+2. Set **Root Directory** to `client` and select the Vite framework preset.
+3. Use **Install Command** `npm ci --include=dev`, **Build Command** `npm run build`, and **Output Directory** `dist`.
+4. In the Vercel project's **Environment Variables**, add `VITE_API_URL` with value `https://lexiquest-1-3k5c.onrender.com/api` for the Production environment. (The same value is already in `client/.env.production`.) Deploy the project.
+5. In the Render backend service's **Environment** settings, set `CLIENT_URL` to the exact production Vercel origin (for example, `https://<your-project>.vercel.app`, without a trailing slash). Save and let the backend redeploy; CORS and credentialed login requests require this.
+6. Verify the frontend at its Vercel URL and check `https://lexiquest-1-3k5c.onrender.com/api/health`. Vercel uses `client/vercel.json` for SPA route rewrites.
 
-If the backend domain changes, update `client/.env.production` (or set `VITE_API_URL` in the Render static site's Environment settings) and redeploy the frontend.
+If the backend domain changes, update `client/.env.production` and the Vercel `VITE_API_URL` environment variable, then redeploy the frontend.
 
 ---
 
