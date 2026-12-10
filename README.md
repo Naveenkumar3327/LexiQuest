@@ -109,6 +109,25 @@ Check `https://<your-render-service>.onrender.com/api/health` after deployment. 
 
 ---
 
+## Deploy the Frontend to Render
+
+The production frontend is configured to call `https://lexiquest-1-3k5c.onrender.com/api` through `client/.env.production`. This URL is public configuration, not a secret.
+
+1. Push the repository to GitHub.
+2. In Render, choose **New → Static Site** and connect `Naveenkumar3327/LexiQuest`.
+3. Configure the static site:
+   - **Root Directory:** `client`
+   - **Build Command:** `npm ci --include=dev && npm run build`
+   - **Publish Directory:** `dist`
+4. Create the site and wait for its first deploy. Render will provide a frontend URL such as `https://<your-frontend>.onrender.com`.
+5. In your backend Web Service, open **Environment** and set `CLIENT_URL` to that exact frontend origin (for example, `https://<your-frontend>.onrender.com`, with no trailing slash). Save the change and let Render redeploy the backend. This is required for browser API requests and login cookies.
+6. In the static site's **Redirects/Rewrites** settings, add a rewrite from `/*` to `/index.html` so direct visits and refreshes on React Router pages work.
+7. Verify the frontend at its Render URL and confirm the backend health endpoint at `https://lexiquest-1-3k5c.onrender.com/api/health`.
+
+If the backend domain changes, update `client/.env.production` (or set `VITE_API_URL` in the Render static site's Environment settings) and redeploy the frontend.
+
+---
+
 ## Installation, Seeding & Running Locally
 
 1. **Install all dependencies**:
