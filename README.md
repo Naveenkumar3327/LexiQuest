@@ -93,6 +93,22 @@ REFRESH_TOKEN_EXPIRES_IN=7d
 
 ---
 
+## Deploy the Backend to Render
+
+The repository includes a Render Blueprint in `render.yaml`. Apply it from **Render Dashboard → New → Blueprint** after pushing the repository to GitHub. It builds from `server`, compiles the TypeScript backend, and starts it with `npm start`.
+
+If configuring a Web Service manually, use:
+
+- **Root Directory:** `server`
+- **Build Command:** `npm ci --include=dev && npm run build && npm prune --omit=dev`
+- **Start Command:** `npm start`
+
+Set `MONGODB_URI` to your MongoDB Atlas connection string and `CLIENT_URL` to your deployed frontend origin in Render's environment settings. Keep the JWT secrets private; the Blueprint generates them. The frontend is deployed separately and needs `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+
+Check `https://<your-render-service>.onrender.com/api/health` after deployment. Do not run `npm run seed` or `npm run seed:admin` against production; they create accounts with publicly documented passwords.
+
+---
+
 ## Installation, Seeding & Running Locally
 
 1. **Install all dependencies**:
