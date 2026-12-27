@@ -63,9 +63,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div className="flex flex-col h-full">
       <div className="px-5 py-5 border-b border-indigo-100/70 dark:border-slate-800 flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl shadow-md">
-            🦉
-          </div>
+          <img
+            src="/images/lexiquest-logo.png"
+            alt="LexiQuest logo"
+            className="w-11 h-11 rounded-xl object-contain bg-[#fbf9f2] shadow-md"
+          />
           <div>
             <span className="font-display font-extrabold text-lg gradient-text block leading-none">
               LexiQuest

@@ -52,9 +52,11 @@ export function LoginPage() {
       <div className="w-full max-w-md glass-card rounded-3xl p-8">
         <div className="text-center mb-7">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <span className="w-11 h-11 rounded-2xl gradient-primary flex items-center justify-center text-2xl shadow-md">
-              🦉
-            </span>
+            <img
+              src="/images/lexiquest-logo.png"
+              alt="LexiQuest logo"
+              className="w-20 h-20 rounded-2xl object-contain bg-[#fbf9f2] shadow-md"
+            />
           </Link>
           <h1 className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
             Welcome Back to LexiQuest
