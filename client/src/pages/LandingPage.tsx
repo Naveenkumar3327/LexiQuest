@@ -64,11 +64,9 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 bg-white/75 dark:bg-slate-950/75 backdrop-blur-xl border-b border-indigo-100/70 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img
-              src="/images/lexiquest-logo.png"
-              alt="LexiQuest logo"
-              className="w-11 h-11 rounded-xl object-contain bg-[#fbf9f2] shadow-md"
-            />
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl shadow-md">
+              🦉
+            </div>
             <span className="font-display font-extrabold text-xl gradient-text">LexiQuest</span>
           </Link>
 

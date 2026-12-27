@@ -93,37 +93,6 @@ REFRESH_TOKEN_EXPIRES_IN=7d
 
 ---
 
-## Deploy the Backend to Render
-
-The repository includes a Render Blueprint in `render.yaml`. Apply it from **Render Dashboard → New → Blueprint** after pushing the repository to GitHub. It builds from `server`, compiles the TypeScript backend, and starts it with `npm start`.
-
-If configuring a Web Service manually, use:
-
-- **Root Directory:** `server`
-- **Build Command:** `npm ci --include=dev && npm run build && npm prune --omit=dev`
-- **Start Command:** `npm start`
-
-Set `MONGODB_URI` to your MongoDB Atlas connection string and `CLIENT_URL` to your deployed frontend origin in Render's environment settings. Keep the JWT secrets private; the Blueprint generates them. The frontend is deployed separately and needs `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
-
-Check `https://<your-render-service>.onrender.com/api/health` after deployment. Do not run `npm run seed` or `npm run seed:admin` against production; they create accounts with publicly documented passwords.
-
----
-
-## Deploy the Frontend to Vercel
-
-The production frontend calls the Render backend at `https://lexiquest-1-3k5c.onrender.com/api`, configured in `client/.env.production`. `client/vercel.json` sends app routes to `index.html` so React Router works when a page is refreshed or opened directly.
-
-1. Push the repository to GitHub, then import `Naveenkumar3327/LexiQuest` into Vercel.
-2. Set **Root Directory** to `client` and select the Vite framework preset.
-3. Use **Install Command** `npm ci --include=dev`, **Build Command** `npm run build`, and **Output Directory** `dist`.
-4. In the Vercel project's **Environment Variables**, add `VITE_API_URL` with value `https://lexiquest-1-3k5c.onrender.com/api` for the Production environment. (The same value is already in `client/.env.production`.) Deploy the project.
-5. In the Render backend service's **Environment** settings, set `CLIENT_URL` to the exact production Vercel origin (for example, `https://<your-project>.vercel.app`, without a trailing slash). Save and let the backend redeploy; CORS and credentialed login requests require this.
-6. Verify the frontend at its Vercel URL and check `https://lexiquest-1-3k5c.onrender.com/api/health`. Vercel uses `client/vercel.json` for SPA route rewrites.
-
-If the backend domain changes, update `client/.env.production` and the Vercel `VITE_API_URL` environment variable, then redeploy the frontend.
-
----
-
 ## Installation, Seeding & Running Locally
 
 1. **Install all dependencies**:
@@ -154,7 +123,6 @@ If the backend domain changes, update `client/.env.production` and the Vercel `V
 
 ## Local API Endpoints
 
-- `GET /` — API status and health-check URL
 - `GET /api/health` — Backend & local MongoDB connectivity check
 - `POST /api/auth/register` | `POST /api/auth/login` | `POST /api/auth/refresh` | `POST /api/auth/logout`
 - `GET /api/auth/me` | `PATCH /api/auth/profile` | `POST /api/auth/verify-local`
