@@ -17,11 +17,15 @@ import adminRoutes from './routes/adminRoutes.js';
 
 export function createApp() {
   const app = express();
+  const clientOrigins =
+    env.nodeEnv === 'production'
+      ? env.clientUrl
+      : [env.clientUrl, 'http://localhost:5173', 'http://localhost:5174'];
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: clientOrigins,
       credentials: true,
     })
   );

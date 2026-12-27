@@ -33,6 +33,16 @@ describe('Gamified English Learning API (Local MongoDB)', () => {
     expect(res.body.healthCheck).toBe('/api/health');
   });
 
+  it('allows the Vite fallback port for local development', async () => {
+    const res = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', 'http://localhost:5174')
+      .set('Access-Control-Request-Method', 'POST');
+
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5174');
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+  });
+
   it('GET /api/health confirms local MongoDB connection', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
