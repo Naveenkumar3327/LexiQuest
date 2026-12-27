@@ -1,4 +1,3 @@
-import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { Level } from '../models/Level.js';
@@ -8,7 +7,6 @@ import { Quiz } from '../models/Quiz.js';
 import { TreasureStage } from '../models/TreasureStage.js';
 import { Achievement } from '../models/Achievement.js';
 import { DailyChallenge } from '../models/DailyChallenge.js';
-import { User } from '../models/User.js';
 import { vocabularySeedData } from './data/vocabularyData.js';
 import {
   achievementsSeedData,
@@ -132,60 +130,7 @@ export async function seedAllData(): Promise<{
     }))
   );
 
-  // 8. Development Student Account (idempotent create-if-missing)
-  const studentEmail = 'student@local.dev';
-  const existingStudent = await User.findOne({ email: studentEmail });
-  if (!existingStudent) {
-    const passwordHash = await bcrypt.hash('Student123!', 10);
-    await User.create({
-      name: 'Maya Explorer',
-      email: studentEmail,
-      passwordHash,
-      role: 'student',
-      avatar: 'owl',
-      bio: 'Practicing English vocabulary, speaking, and treasure quests every day!',
-      emailVerified: true,
-      xp: 120,
-      coins: 65,
-      level: 'Beginner',
-      adaptiveDifficulty: 'easy',
-      streak: {
-        current: 2,
-        longest: 2,
-        lastActiveDate: new Date().toISOString().slice(0, 10),
-      },
-    });
-    console.log(`[Seed] Created local dev student: ${studentEmail} / Student123!`);
-  } else {
-    console.log(`[Seed] Dev student account already exists: ${studentEmail}`);
-  }
-
-  // Also ensure second sample student for leaderboard richness
-  const peerEmail = 'liam.learner@local.dev';
-  const existingPeer = await User.findOne({ email: peerEmail });
-  if (!existingPeer) {
-    const passwordHash = await bcrypt.hash('Student123!', 10);
-    await User.create({
-      name: 'Liam Pathfinder',
-      email: peerEmail,
-      passwordHash,
-      role: 'student',
-      avatar: 'fox',
-      bio: 'Chasing the Wordsmith Citadel crown!',
-      emailVerified: true,
-      xp: 340,
-      coins: 140,
-      level: 'Intermediate',
-      adaptiveDifficulty: 'medium',
-      streak: {
-        current: 4,
-        longest: 5,
-        lastActiveDate: new Date().toISOString().slice(0, 10),
-      },
-    });
-  }
-
-  // 9. Admin account
+  // 8. The single administrator account; no sample learner accounts are seeded.
   await seedAdminAccount();
 
   const summary = {

@@ -43,10 +43,10 @@ export function AdaptivePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 ">
           Adaptive Learning Engine
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 ">
           Deterministic rule-based recommendations tailored to your quiz scores and topic accuracy.
         </p>
       </div>
@@ -81,26 +81,26 @@ export function AdaptivePage() {
         </div>
 
         <div className="lg:col-span-2 glass-card rounded-2xl p-6">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
+          <h2 className="text-base font-bold text-slate-900  mb-3">
             How Local Rule-Based Adaptation Works
           </h2>
           <div className="grid sm:grid-cols-3 gap-3 mb-5">
             {adaptive.rules.map((r) => (
               <div
                 key={r.range}
-                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700"
+                className="p-4 rounded-xl bg-slate-50  border border-slate-200/70 "
               >
-                <p className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+                <p className="text-sm font-extrabold text-indigo-600 ">
                   {r.range}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{r.effect}</p>
+                <p className="text-xs text-slate-600  mt-1">{r.effect}</p>
               </div>
             ))}
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900">
-              <p className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 mb-2">
+            <div className="p-4 rounded-xl bg-emerald-50/80  border border-emerald-200/70 ">
+              <p className="text-xs font-bold uppercase text-emerald-700  flex items-center gap-1.5 mb-2">
                 <CheckCircle2 className="w-4 h-4" />
                 Strong Topics (≥ 80%)
               </p>
@@ -111,7 +111,7 @@ export function AdaptivePage() {
                   {adaptive.strongTopics.map((t) => (
                     <span
                       key={t.topic}
-                      className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+                      className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800  "
                     >
                       {t.topic} ({t.accuracy}%)
                     </span>
@@ -120,8 +120,8 @@ export function AdaptivePage() {
               )}
             </div>
 
-            <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900">
-              <p className="text-xs font-bold uppercase text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-2">
+            <div className="p-4 rounded-xl bg-amber-50/80  border border-amber-200/70 ">
+              <p className="text-xs font-bold uppercase text-amber-700  flex items-center gap-1.5 mb-2">
                 <AlertTriangle className="w-4 h-4" />
                 Needs Revision (&lt; 65%)
               </p>
@@ -132,7 +132,7 @@ export function AdaptivePage() {
                   {adaptive.weakTopics.map((t) => (
                     <span
                       key={t.topic}
-                      className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                      className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800  "
                     >
                       {t.topic} ({t.accuracy}%)
                     </span>
@@ -146,7 +146,7 @@ export function AdaptivePage() {
 
       {/* Topic Accuracy Chart */}
       <div className="glass-card rounded-2xl p-6">
-        <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-4">
+        <h2 className="text-lg font-display font-bold text-slate-900  mb-4">
           Topic Accuracy Breakdown
         </h2>
         {adaptive.topicPerformance.length === 0 ? (
@@ -171,7 +171,7 @@ export function AdaptivePage() {
       {/* Recommended Next Steps */}
       <div className="grid md:grid-cols-2 gap-6">
         <div className="glass-card rounded-2xl p-6">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+          <h2 className="text-base font-bold text-slate-900  flex items-center gap-2 mb-4">
             <GraduationCap className="w-5 h-5 text-indigo-500" />
             Recommended Lessons ({adaptive.currentDifficulty})
           </h2>
@@ -180,9 +180,9 @@ export function AdaptivePage() {
               <Link
                 key={l._id}
                 to={`/lessons/${l.slug}`}
-                className="block p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
+                className="block p-3.5 rounded-xl bg-slate-50  hover:bg-indigo-50  transition"
               >
-                <p className="font-bold text-sm text-slate-900 dark:text-white">{l.title}</p>
+                <p className="font-bold text-sm text-slate-900 ">{l.title}</p>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {l.level} • {l.topic} • +{l.xpReward} XP
                 </p>
@@ -192,7 +192,7 @@ export function AdaptivePage() {
         </div>
 
         <div className="glass-card rounded-2xl p-6">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+          <h2 className="text-base font-bold text-slate-900  flex items-center gap-2 mb-4">
             <Compass className="w-5 h-5 text-sky-500" />
             Recommended Quizzes ({adaptive.currentDifficulty})
           </h2>
@@ -201,9 +201,9 @@ export function AdaptivePage() {
               <Link
                 key={q._id}
                 to={`/quizzes/${q._id}`}
-                className="block p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-sky-50 dark:hover:bg-slate-800 transition"
+                className="block p-3.5 rounded-xl bg-slate-50  hover:bg-sky-50  transition"
               >
-                <p className="font-bold text-sm text-slate-900 dark:text-white">{q.title}</p>
+                <p className="font-bold text-sm text-slate-900 ">{q.title}</p>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {q.level} • {q.topic} • +{q.xpReward} XP
                 </p>

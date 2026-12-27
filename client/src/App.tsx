@@ -1,24 +1,26 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthInit } from './hooks/useAuthInit';
 import { ProtectedRoute } from './routes/ProtectedRoute';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { LevelsPage } from './pages/LevelsPage';
-import { LessonDetailPage } from './pages/LessonDetailPage';
-import { AdaptivePage } from './pages/AdaptivePage';
-import { VocabularyPage } from './pages/VocabularyPage';
-import { SpeakingPage } from './pages/SpeakingPage';
-import { TreasureHuntPage } from './pages/TreasureHuntPage';
-import { QuizzesPage } from './pages/QuizzesPage';
-import { QuizPlayerPage } from './pages/QuizPlayerPage';
-import { ChallengesPage } from './pages/ChallengesPage';
-import { AchievementsPage } from './pages/AchievementsPage';
-import { LeaderboardPage } from './pages/LeaderboardPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
+
+const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const LevelsPage = lazy(() => import('./pages/LevelsPage').then((module) => ({ default: module.LevelsPage })));
+const LessonDetailPage = lazy(() => import('./pages/LessonDetailPage').then((module) => ({ default: module.LessonDetailPage })));
+const AdaptivePage = lazy(() => import('./pages/AdaptivePage').then((module) => ({ default: module.AdaptivePage })));
+const VocabularyPage = lazy(() => import('./pages/VocabularyPage').then((module) => ({ default: module.VocabularyPage })));
+const SpeakingPage = lazy(() => import('./pages/SpeakingPage').then((module) => ({ default: module.SpeakingPage })));
+const TreasureHuntPage = lazy(() => import('./pages/TreasureHuntPage').then((module) => ({ default: module.TreasureHuntPage })));
+const QuizzesPage = lazy(() => import('./pages/QuizzesPage').then((module) => ({ default: module.QuizzesPage })));
+const QuizPlayerPage = lazy(() => import('./pages/QuizPlayerPage').then((module) => ({ default: module.QuizPlayerPage })));
+const ChallengesPage = lazy(() => import('./pages/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage').then((module) => ({ default: module.AchievementsPage })));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((module) => ({ default: module.LeaderboardPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +35,7 @@ export function AppRoutes() {
   useAuthInit();
 
   return (
+    <Suspense fallback={<div className="route-loading" role="status">Opening your learning map…</div>}>
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -152,6 +155,7 @@ export function AppRoutes() {
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 

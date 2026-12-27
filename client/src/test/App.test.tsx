@@ -20,30 +20,28 @@ function renderWithProviders(ui: React.ReactElement) {
 }
 
 describe('LexiQuest Frontend Components', () => {
-  it('renders LandingPage hero and core module cards', () => {
+  it('renders the Word Atlas landing page and core learning features', () => {
     renderWithProviders(<LandingPage />);
-    expect(screen.getByText(/Learn English Through/i)).toBeInTheDocument();
-    expect(screen.getByText(/108\+ Picture Vocabulary Cards/i)).toBeInTheDocument();
-    expect(screen.getByText(/10-Stage Treasure Hunt/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Learn English by finding your way/i })).toBeInTheDocument();
+    expect(screen.getByText(/108\+ cards/i)).toBeInTheDocument();
+    expect(screen.getByText(/10 stages/i)).toBeInTheDocument();
   });
 
-  it('validates empty login form submission and fills demo student credentials', async () => {
+  it('validates an empty login form without exposing demo account controls', async () => {
     const user = userEvent.setup();
     renderWithProviders(<LoginPage />);
 
-    await user.click(screen.getByRole('button', { name: /Sign In/i }));
-    expect(await screen.findByText(/Please enter a valid email address/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Fill Student/i }));
-    expect(screen.getByPlaceholderText('student@local.dev')).toHaveValue('student@local.dev');
+    await user.click(screen.getByRole('button', { name: /Sign in/i }));
+    expect(await screen.findByText(/Enter your email or username/i)).toBeInTheDocument();
+    expect(screen.queryByText(/demo|seeded|fill student|fill admin/i)).not.toBeInTheDocument();
   });
 
   it('validates password mismatch on RegisterPage', async () => {
     const user = userEvent.setup();
     renderWithProviders(<RegisterPage />);
 
-    await user.type(screen.getByPlaceholderText('Alex Explorer'), 'Alex Tester');
-    await user.type(screen.getByPlaceholderText('alex@local.dev'), 'alex@local.dev');
+    await user.type(screen.getByPlaceholderText('Your display name'), 'Alex Tester');
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'alex@local.dev');
     await user.type(screen.getByPlaceholderText('At least 6 characters'), 'Secret123');
     await user.type(screen.getByPlaceholderText('Repeat password'), 'Different123');
     await user.click(screen.getByRole('button', { name: /Create Account/i }));

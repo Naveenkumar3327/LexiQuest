@@ -6,6 +6,7 @@ import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { seedAllData } from '../seeders/seed.js';
 import { Quiz } from '../models/Quiz.js';
 import { Vocabulary } from '../models/Vocabulary.js';
+import { env } from '../config/env.js';
 
 const TEST_DB_URI = 'mongodb://127.0.0.1:27017/gamified_english_learning_test';
 const app = createApp();
@@ -30,6 +31,16 @@ describe('Gamified English Learning API (Local MongoDB)', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.database).toBe('connected');
+  });
+
+  it('allows the local Vite fallback origin for credentialed auth requests', async () => {
+    const res = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', 'http://localhost:5174')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type');
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5174');
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
 
   it('rejects unauthenticated access to protected routes', async () => {
@@ -64,7 +75,7 @@ describe('Gamified English Learning API (Local MongoDB)', () => {
     studentId = res.body.user._id;
   });
 
-  it('logs in seeded student and seeded admin accounts', async () => {
+  it('logs in a registered student and the single seeded admin account', async () => {
     const studentLogin = await request(app).post('/api/auth/login').send({
       email: 'test.student@local.dev',
       password: 'Password123!',
@@ -73,12 +84,20 @@ describe('Gamified English Learning API (Local MongoDB)', () => {
     studentToken = studentLogin.body.accessToken;
 
     const adminLogin = await request(app).post('/api/auth/login').send({
-      email: 'admin@local.dev',
-      password: 'Admin123!',
+      email: env.adminUsername,
+      password: env.adminPassword,
     });
     expect(adminLogin.status).toBe(200);
     expect(adminLogin.body.user.role).toBe('admin');
+    expect(adminLogin.body.user.username).toBeUndefined();
     adminToken = adminLogin.body.accessToken;
+  });
+
+  it('does not seed sample learner accounts', async () => {
+    const demoUsers = await mongoose.connection.collection('users').find({
+      email: { $in: ['student@local.dev', 'liam.learner@local.dev', 'admin@local.dev'] },
+    }).toArray();
+    expect(demoUsers).toHaveLength(0);
   });
 
   it('scores a quiz, awards XP once, updates adaptive difficulty, and prevents duplicate XP', async () => {

@@ -49,7 +49,7 @@ export function LessonDetailPage() {
     <div className="space-y-6 max-w-4xl mx-auto">
       <Link
         to="/levels"
-        className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600  hover:underline"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Levels &amp; Lessons
@@ -57,45 +57,45 @@ export function LessonDetailPage() {
 
       <div className="glass-card rounded-3xl p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700  ">
             {lesson.level} • {lesson.topic}
           </span>
-          <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+          <span className="text-xs font-bold text-amber-600 ">
             Reward: +{lesson.xpReward} XP • +{lesson.coinReward} Coins
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white mb-2">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900  mb-2">
           {lesson.title}
         </h1>
-        <p className="text-slate-600 dark:text-slate-300 mb-6">{lesson.description}</p>
+        <p className="text-slate-600  mb-6">{lesson.description}</p>
 
         {/* Lesson Sections */}
         <div className="space-y-5">
           {lesson.sections.map((sec, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70"
+              className="p-5 rounded-2xl bg-slate-50/90  border border-slate-200/70 "
             >
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              <h2 className="text-lg font-bold text-slate-900  mb-2">
                 {sec.heading}
               </h2>
-              <p className="text-sm text-slate-700 dark:text-slate-300 mb-4 leading-relaxed">
+              <p className="text-sm text-slate-700  mb-4 leading-relaxed">
                 {sec.content}
               </p>
               <div className="space-y-2 mb-3">
                 {sec.examples.map((ex, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700"
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white  border border-indigo-100 "
                   >
-                    <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                    <span className="text-sm font-medium text-slate-800 ">
                       “{ex}”
                     </span>
                     <button
                       type="button"
                       onClick={() => speakText(ex)}
-                      className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 shrink-0"
+                      className="p-1.5 rounded-lg bg-indigo-50  text-indigo-600  hover:bg-indigo-100 shrink-0"
                       aria-label={`Listen to example ${i + 1}`}
                     >
                       <Volume2 className="w-4 h-4" />
@@ -104,7 +104,7 @@ export function LessonDetailPage() {
                 ))}
               </div>
               {sec.tip && (
-                <div className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 rounded-xl p-3">
+                <div className="flex items-start gap-2 text-xs text-amber-800  bg-amber-50  rounded-xl p-3">
                   <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
                   <span>{sec.tip}</span>
                 </div>
@@ -117,14 +117,14 @@ export function LessonDetailPage() {
       {/* Key Vocabulary */}
       {lesson.vocabularyWords?.length > 0 && (
         <div className="glass-card rounded-3xl p-6">
-          <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-4">
+          <h2 className="text-lg font-display font-bold text-slate-900  mb-4">
             Key Vocabulary in This Lesson
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {lesson.vocabularyWords.map((v) => (
               <div
                 key={v._id}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700"
+                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50  border border-slate-200/70 "
               >
                 <SafeImage
                   src={v.imageUrl}
@@ -133,18 +133,18 @@ export function LessonDetailPage() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-slate-900 dark:text-white">{v.word}</p>
+                    <p className="font-bold text-slate-900 ">{v.word}</p>
                     <button
                       type="button"
                       onClick={() => speakText(`${v.word}. ${v.exampleSentence}`)}
-                      className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400"
+                      className="p-1.5 rounded-lg bg-indigo-50  text-indigo-600 "
                       aria-label={`Listen to ${v.word}`}
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
                   <p className="text-xs text-slate-500">{v.phonetic}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
+                  <p className="text-xs text-slate-600  mt-1 line-clamp-2">
                     {v.meaning}
                   </p>
                 </div>
@@ -157,11 +157,11 @@ export function LessonDetailPage() {
       {/* Complete Lesson Action */}
       <div className="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h3 className="font-bold text-slate-900  flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-violet-500" />
             Ready to Finish This Lesson?
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 ">
             {feedback ||
               (lesson.completed
                 ? 'You have already completed this lesson and claimed its reward.'

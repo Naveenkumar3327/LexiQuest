@@ -100,24 +100,24 @@ export function QuizPlayerPage() {
           <div className="w-16 h-16 rounded-2xl gradient-primary text-white flex items-center justify-center mx-auto mb-4 shadow-glow text-2xl font-extrabold">
             {result.score}%
           </div>
-          <h1 className="text-2xl font-display font-extrabold text-slate-900 dark:text-white mb-1">
+          <h1 className="text-2xl font-display font-extrabold text-slate-900  mb-1">
             {result.passed ? 'Quiz Completed!' : 'Keep Practicing!'}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+          <p className="text-sm text-slate-600  mb-4">
             You answered {result.correctCount} out of {result.totalQuestions} questions correctly in{' '}
             {elapsedSeconds}s.
           </p>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-5">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50  text-indigo-700  text-xs font-bold mb-5">
             <Sparkles className="w-4 h-4" />
             {result.rewardMessage}
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-left mb-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-1">
+          <div className="p-4 rounded-2xl bg-slate-50  text-left mb-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-violet-600  mb-1">
               Adaptive Learning Update
             </p>
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
+            <p className="text-sm font-medium text-slate-800 ">
               {result.adaptiveDecision.message}
             </p>
           </div>
@@ -126,7 +126,7 @@ export function QuizPlayerPage() {
             <button
               type="button"
               onClick={resetQuiz}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-bold"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100  text-slate-800  text-sm font-bold"
             >
               <RotateCcw className="w-4 h-4" />
               Retry Quiz
@@ -151,7 +151,7 @@ export function QuizPlayerPage() {
                   <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
                 )}
                 <div className="space-y-1 text-sm">
-                  <p className="font-bold text-slate-900 dark:text-white">{item.questionText}</p>
+                  <p className="font-bold text-slate-900 ">{item.questionText}</p>
                   <p className="text-xs text-slate-500">
                     Your answer:{' '}
                     <span
@@ -164,7 +164,7 @@ export function QuizPlayerPage() {
                     • Correct answer:{' '}
                     <span className="font-bold text-emerald-600">{item.correctAnswer}</span>
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">{item.explanation}</p>
+                  <p className="text-xs text-slate-600 ">{item.explanation}</p>
                 </div>
               </div>
             </div>
@@ -179,7 +179,7 @@ export function QuizPlayerPage() {
       <div className="flex items-center justify-between">
         <Link
           to="/quizzes"
-          className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600  hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
           All Quizzes
@@ -189,7 +189,7 @@ export function QuizPlayerPage() {
 
       <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
         <div>
-          <div className="flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-2">
+          <div className="flex items-center justify-between text-xs font-bold text-indigo-600  mb-2">
             <span>
               {quiz.title} • {quiz.level}
             </span>
@@ -210,7 +210,7 @@ export function QuizPlayerPage() {
           </div>
         )}
 
-        <h2 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-display font-bold text-slate-900 ">
           {currentQuestion.questionText}
         </h2>
 
@@ -225,7 +225,7 @@ export function QuizPlayerPage() {
                 className={`p-4 rounded-2xl text-left text-sm font-semibold border transition ${
                   selected
                     ? 'gradient-primary text-white border-transparent shadow-md'
-                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                    : 'bg-white  border-slate-200  hover:border-indigo-400'
                 }`}
               >
                 {option}
@@ -239,7 +239,7 @@ export function QuizPlayerPage() {
             type="button"
             disabled={currentIndex === 0}
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold disabled:opacity-40"
+            className="px-4 py-2.5 rounded-xl bg-slate-100  text-sm font-bold disabled:opacity-40"
           >
             Previous
           </button>

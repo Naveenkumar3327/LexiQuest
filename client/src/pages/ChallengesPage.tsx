@@ -46,10 +46,10 @@ export function ChallengesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 ">
             Daily Challenges &amp; Streak System
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 ">
             Complete today&apos;s goals ({data.date}) to earn bonus XP and keep your streak burning!
           </p>
         </div>
@@ -70,20 +70,20 @@ export function ChallengesPage() {
           <div key={ch._id} className="glass-card rounded-2xl p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 capitalize">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100  text-indigo-700  capitalize">
                   <Target className="w-3.5 h-3.5" />
                   {ch.type}
                 </span>
                 {ch.completed && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 ">
                     <CheckCircle2 className="w-4 h-4" />
                     Completed
                   </span>
                 )}
               </div>
 
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{ch.title}</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">{ch.description}</p>
+              <h2 className="text-lg font-bold text-slate-900  mb-1">{ch.title}</h2>
+              <p className="text-sm text-slate-600  mb-4">{ch.description}</p>
 
               <AnimatedProgressBar
                 value={ch.progress}
@@ -97,8 +97,8 @@ export function ChallengesPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800">
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+            <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-200/70 ">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 ">
                 <Zap className="w-4 h-4" />+{ch.xpReward} XP • +{ch.coinReward} Coins
               </span>
               <Link

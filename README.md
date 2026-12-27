@@ -104,9 +104,7 @@ REFRESH_TOKEN_EXPIRES_IN=7d
    npm run seed
    npm run seed:admin
    ```
-   **Seeded Development Accounts**:
-   - **Student**: `student@local.dev` / `Student123!`
-   - **Admin**: `admin@local.dev` / `Admin123!`
+   The seed creates curriculum content and one administrator account. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `server/.env` before seeding. No learner demo accounts are created.
 3. **Start both Frontend & Backend concurrently**:
    ```bash
    npm run dev

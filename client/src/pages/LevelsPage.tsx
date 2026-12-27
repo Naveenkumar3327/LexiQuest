@@ -50,10 +50,10 @@ export function LevelsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 ">
           Learning Levels &amp; Guided Lessons
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 ">
           Progress from Beginner Explorer to Advanced Wordsmith with structured lessons.
         </p>
       </div>
@@ -80,14 +80,14 @@ export function LevelsPage() {
                 >
                   <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50  text-indigo-700 ">
                   {lvl.minXpRequired}+ XP
                 </span>
               </div>
-              <h2 className="text-lg font-display font-extrabold text-slate-900 dark:text-white mb-1">
+              <h2 className="text-lg font-display font-extrabold text-slate-900  mb-1">
                 {lvl.title}
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 line-clamp-2">
+              <p className="text-xs text-slate-600  mb-4 line-clamp-2">
                 {lvl.description}
               </p>
               <AnimatedProgressBar
@@ -110,7 +110,7 @@ export function LevelsPage() {
             className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
               selectedLevel === lvl
                 ? 'gradient-primary text-white shadow-sm'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-800'
+                : 'bg-white  border border-slate-200  text-slate-600  hover:bg-indigo-50 '
             }`}
           >
             {lvl}
@@ -126,21 +126,21 @@ export function LevelsPage() {
           {lessons.map((lesson) => (
             <div key={lesson._id} className="glass-card rounded-2xl p-5 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50  text-indigo-700 ">
                   {lesson.level} • {lesson.topic}
                 </span>
                 {lesson.completed && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 ">
                     <CheckCircle2 className="w-4 h-4" />
                     Done
                   </span>
                 )}
               </div>
 
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">
+              <h3 className="text-base font-bold text-slate-900  mb-1.5">
                 {lesson.title}
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 flex-1">
+              <p className="text-xs text-slate-600  mb-4 flex-1">
                 {lesson.description}
               </p>
 
@@ -149,7 +149,7 @@ export function LevelsPage() {
                   <Clock className="w-3.5 h-3.5" />
                   {lesson.estimatedMinutes} min
                 </span>
-                <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="font-bold text-indigo-600 ">
                   +{lesson.xpReward} XP • +{lesson.coinReward} Coins
                 </span>
               </div>

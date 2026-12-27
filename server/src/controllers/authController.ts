@@ -82,7 +82,9 @@ export async function register(req: Request, res: Response, next: NextFunction):
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = loginSchema.parse(req.body);
-    const user = await User.findOne({ email: data.email });
+    const user = await User.findOne({
+      $or: [{ email: data.email }, { username: data.email }],
+    });
     if (!user) {
       res.status(401).json({
         success: false,

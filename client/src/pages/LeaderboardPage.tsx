@@ -42,11 +42,11 @@ export function LeaderboardPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900  flex items-center gap-2.5">
           <Trophy className="w-7 h-7 text-amber-500" />
           Student Leaderboard
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 ">
           Compete kindly with fellow learners by earning XP, mastering words, and keeping streaks!
         </p>
       </div>
@@ -55,12 +55,12 @@ export function LeaderboardPage() {
         <EmptyState title="No student rankings yet" />
       ) : (
         <div className="glass-card rounded-3xl overflow-hidden">
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
+          <div className="divide-y divide-slate-200/70 ">
             {rows.map((row) => (
               <div
                 key={row._id}
                 className={`flex items-center justify-between gap-4 px-5 py-4 transition ${
-                  row.isCurrentUser ? 'bg-indigo-50/80 dark:bg-indigo-950/50' : ''
+                  row.isCurrentUser ? 'bg-indigo-50/80 ' : ''
                 }`}
               >
                 <div className="flex items-center gap-4 min-w-0">
@@ -72,16 +72,16 @@ export function LeaderboardPage() {
                         ? 'bg-slate-300 text-slate-900'
                         : row.rank === 3
                         ? 'bg-orange-300 text-orange-950'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        : 'bg-slate-100  text-slate-600 '
                     }`}
                   >
                     {row.rank <= 3 ? <Medal className="w-4 h-4" /> : row.rank}
                   </div>
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-xl shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-100  flex items-center justify-center text-xl shrink-0">
                     {avatarEmoji[row.avatar] || '🦉'}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                    <p className="font-bold text-sm text-slate-900  truncate">
                       {row.name} {row.isCurrentUser && <span className="text-indigo-600">(You)</span>}
                     </p>
                     <p className="text-xs text-slate-500">
@@ -91,11 +91,11 @@ export function LeaderboardPage() {
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0 text-xs sm:text-sm font-bold">
-                  <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-1 text-amber-600 ">
                     <Flame className="w-4 h-4" />
                     {row.streak}d
                   </span>
-                  <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
+                  <span className="inline-flex items-center gap-1 text-indigo-600 ">
                     <Zap className="w-4 h-4" />
                     {row.xp} XP
                   </span>

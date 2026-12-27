@@ -13,6 +13,7 @@ export interface ITopicPerformance {
 
 export interface IUser extends Document {
   name: string;
+  username?: string;
   email: string;
   passwordHash: string;
   role: UserRole;
@@ -87,6 +88,7 @@ export interface IUser extends Document {
 const userSchema = new Schema<IUser>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
+    username: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['student', 'admin'], default: 'student' },

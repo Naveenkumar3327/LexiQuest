@@ -5,5 +5,6 @@ export function sanitizeUser(user: IUser) {
   delete obj.passwordHash;
   delete obj.refreshTokenHashes;
   delete obj.verificationCode;
+  delete obj.username;
   return obj;
 }

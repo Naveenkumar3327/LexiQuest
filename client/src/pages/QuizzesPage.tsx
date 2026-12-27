@@ -26,10 +26,10 @@ export function QuizzesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 ">
           Interactive Quiz Engine
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-slate-500 ">
           Test vocabulary, picture recognition, and grammar to power your adaptive learning level.
         </p>
       </div>
@@ -39,7 +39,7 @@ export function QuizzesPage() {
           value={level}
           onChange={(e) => setLevel(e.target.value)}
           aria-label="Filter quizzes by level"
-          className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold"
+          className="px-4 py-2 rounded-xl bg-white  border border-slate-200  text-sm font-semibold"
         >
           <option value="All">All Levels</option>
           <option value="Beginner">Beginner</option>
@@ -51,7 +51,7 @@ export function QuizzesPage() {
           value={difficulty}
           onChange={(e) => setDifficulty(e.target.value)}
           aria-label="Filter quizzes by difficulty"
-          className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold"
+          className="px-4 py-2 rounded-xl bg-white  border border-slate-200  text-sm font-semibold"
         >
           <option value="All">All Difficulties</option>
           <option value="easy">Easy</option>
@@ -67,21 +67,21 @@ export function QuizzesPage() {
           {quizzes.map((quiz) => (
             <div key={quiz._id} className="glass-card rounded-2xl p-5 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50  text-indigo-700 ">
                   {quiz.level} • {quiz.difficulty}
                 </span>
                 {quiz.bestScore !== null && quiz.bestScore !== undefined && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 ">
                     <CheckCircle2 className="w-4 h-4" />
                     Best: {quiz.bestScore}%
                   </span>
                 )}
               </div>
 
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+              <h2 className="text-base font-bold text-slate-900  mb-1">
                 {quiz.title}
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 flex-1">
+              <p className="text-xs text-slate-600  mb-4 flex-1">
                 {quiz.description}
               </p>
 
@@ -94,7 +94,7 @@ export function QuizzesPage() {
                   <Clock className="w-3.5 h-3.5" />
                   {Math.round(quiz.timeLimitSeconds / 60)}m
                 </span>
-                <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="font-bold text-indigo-600 ">
                   +{quiz.xpReward} XP
                 </span>
               </div>

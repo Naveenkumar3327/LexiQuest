@@ -16,6 +16,8 @@ export const env = {
   jwtRefreshSecret:
     process.env.JWT_REFRESH_SECRET || 'replace_with_local_dev_refresh_secret',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  adminUsername: process.env.ADMIN_USERNAME || '',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
   accessTokenExpiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || '15m',
   refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d',
 };

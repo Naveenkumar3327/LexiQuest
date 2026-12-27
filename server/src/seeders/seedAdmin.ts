@@ -1,35 +1,46 @@
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
+import { env } from '../config/env.js';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
 
 export async function seedAdminAccount(): Promise<void> {
-  const adminEmail = 'admin@local.dev';
-  const existing = await User.findOne({ email: adminEmail });
-
-  if (existing) {
-    if (existing.role !== 'admin') {
-      existing.role = 'admin';
-      await existing.save();
-    }
-    console.log(`[SeedAdmin] Admin account already exists: ${adminEmail}`);
-    return;
+  const adminUsername = env.adminUsername.trim().toLowerCase();
+  const adminPassword = env.adminPassword;
+  if (!adminUsername || !adminPassword) {
+    throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be configured to seed the admin account.');
   }
 
-  const passwordHash = await bcrypt.hash('Admin123!', 10);
-  await User.create({
-    name: 'Platform Admin',
-    email: adminEmail,
-    passwordHash,
-    role: 'admin',
-    avatar: 'crown',
-    bio: 'Local development administrator managing curriculum and analytics.',
-    emailVerified: true,
-    xp: 500,
-    coins: 250,
-    level: 'Advanced',
-    adaptiveDifficulty: 'hard',
+  await User.deleteMany({
+    $or: [
+      { email: { $in: ['admin@local.dev', 'student@local.dev', 'liam.learner@local.dev'] } },
+      { role: 'admin', username: { $ne: adminUsername } },
+    ],
   });
-  console.log(`[SeedAdmin] Created local dev admin: ${adminEmail} / Admin123!`);
+
+  const emailTag = crypto.createHash('sha256').update(adminUsername).digest('hex').slice(0, 16);
+  const email = `admin-${emailTag}@accounts.lexiquest.invalid`;
+  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  await User.findOneAndUpdate(
+    { username: adminUsername },
+    {
+      $set: {
+        username: adminUsername,
+        name: 'LexiQuest Admin',
+        email,
+        passwordHash,
+        role: 'admin',
+        avatar: 'crown',
+        bio: 'Managing the LexiQuest learning atlas.',
+        emailVerified: true,
+        level: 'Advanced',
+        adaptiveDifficulty: 'hard',
+      },
+      $setOnInsert: { xp: 0, coins: 0 },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+  );
+  console.log('[SeedAdmin] Admin account is ready.');
 }
 
 async function run(): Promise<void> {

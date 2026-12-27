@@ -5,10 +5,13 @@ import {
   BookOpen,
   Compass,
   Map,
+  Pencil,
   Plus,
+  Save,
   ShieldCheck,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import {
   Bar,
@@ -24,6 +27,14 @@ import { ErrorState, LoadingState } from '../components/common/StateViews';
 import type { Quiz, TreasureStage, VocabularyWord } from '../types';
 
 type AdminTab = 'analytics' | 'vocabulary' | 'quizzes' | 'treasure';
+type EditKind = 'vocabulary' | 'quiz' | 'treasure';
+interface EditTarget {
+  kind: EditKind;
+  id: string;
+  heading: string;
+  fields: Record<string, string>;
+  questions?: Quiz['questions'];
+}
 
 const VOCAB_CATEGORIES = [
   'Animals',
@@ -43,6 +54,7 @@ const VOCAB_CATEGORIES = [
 export function AdminDashboardPage() {
   const [tab, setTab] = useState<AdminTab>('analytics');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const queryClient = useQueryClient();
 
   // New vocabulary form state
@@ -92,6 +104,12 @@ export function AdminDashboardPage() {
     hint: '',
     treasureItemName: '',
   });
+  const quizOptions = [newQuiz.option1, newQuiz.option2, newQuiz.option3, newQuiz.option4]
+    .map((option) => option.trim())
+    .filter(Boolean);
+  const stageOptions = [newStage.option1, newStage.option2, newStage.option3]
+    .map((option) => option.trim())
+    .filter(Boolean);
 
   const analyticsQuery = useQuery({
     queryKey: ['admin-analytics'],
@@ -125,6 +143,10 @@ export function AdminDashboardPage() {
     setFeedback(msg);
     setTimeout(() => setFeedback(null), 3500);
   };
+  const showMutationError = (error: unknown) => {
+    const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+    showToast(message || 'That change could not be saved. Check the fields and try again.');
+  };
 
   const createVocabMutation = useMutation({
     mutationFn: async () => (await api.post('/admin/vocabulary', newWord)).data,
@@ -134,6 +156,7 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-vocab'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
   });
 
   const deleteVocabMutation = useMutation({
@@ -143,6 +166,7 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-vocab'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
   });
 
   const createQuizMutation = useMutation({
@@ -158,9 +182,7 @@ export function AdminDashboardPage() {
             {
               questionText: newQuiz.questionText,
               type: 'multiple_choice',
-              options: [newQuiz.option1, newQuiz.option2, newQuiz.option3, newQuiz.option4].filter(
-                Boolean
-              ),
+              options: quizOptions,
               correctAnswer: newQuiz.correctAnswer,
               explanation: newQuiz.explanation,
             },
@@ -184,6 +206,7 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
   });
 
   const deleteQuizMutation = useMutation({
@@ -193,6 +216,7 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
   });
 
   const createStageMutation = useMutation({
@@ -206,7 +230,7 @@ export function AdminDashboardPage() {
           level: newStage.level,
           clueText: newStage.clueText,
           question: newStage.question,
-          options: [newStage.option1, newStage.option2, newStage.option3].filter(Boolean),
+          options: stageOptions,
           correctAnswer: newStage.correctAnswer,
           hint: newStage.hint,
           treasureItemName: newStage.treasureItemName,
@@ -232,6 +256,7 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-treasure'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
   });
 
   const deleteStageMutation = useMutation({
@@ -241,6 +266,46 @@ export function AdminDashboardPage() {
       void queryClient.invalidateQueries({ queryKey: ['admin-treasure'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
     },
+    onError: showMutationError,
+  });
+
+  const updateContentMutation = useMutation({
+    mutationFn: async (target: EditTarget) => {
+      const endpoint = target.kind === 'vocabulary'
+        ? `/admin/vocabulary/${target.id}`
+        : target.kind === 'quiz'
+          ? `/admin/quizzes/${target.id}`
+          : `/admin/treasure-stages/${target.id}`;
+      let payload: Record<string, unknown> = { ...target.fields };
+      if (target.kind === 'quiz') {
+        const { questionText, answerOptions, correctAnswer, explanation, ...quizFields } = target.fields;
+        payload = {
+          ...quizFields,
+          questions: [
+            {
+              ...(target.questions?.[0] || { type: 'multiple_choice', imageUrl: undefined }),
+              questionText,
+              options: (answerOptions || '').split('|').map((option) => option.trim()).filter(Boolean),
+              correctAnswer,
+              explanation,
+            },
+            ...(target.questions?.slice(1) || []),
+          ],
+        };
+      } else if (target.kind === 'treasure') {
+        payload.options = (target.fields.options || '').split('|').map((option) => option.trim()).filter(Boolean);
+      }
+      return (await api.put(endpoint, payload)).data;
+    },
+    onSuccess: () => {
+      showToast('Changes saved.');
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['admin-vocab'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-treasure'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
+    },
+    onError: showMutationError,
   });
 
   if (analyticsQuery.isLoading) return <LoadingState message="Loading Admin Studio..." />;
@@ -261,11 +326,11 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900  flex items-center gap-2.5">
             <ShieldCheck className="w-7 h-7 text-indigo-600" />
             Admin Curriculum &amp; Analytics Studio
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-500 ">
             Manage vocabulary, quizzes, treasure stages, and monitor student learning metrics.
           </p>
         </div>
@@ -294,7 +359,7 @@ export function AdminDashboardPage() {
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                 tab === item.key
                   ? 'gradient-primary text-white shadow-md'
-                  : 'glass-card text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800'
+                  : 'glass-card text-slate-700  hover:bg-indigo-50 '
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -315,7 +380,7 @@ export function AdminDashboardPage() {
             ].map((kpi) => (
               <div key={kpi.label} className="glass-card rounded-2xl p-5">
                 <p className="text-xs font-bold uppercase text-slate-500 mb-1">{kpi.label}</p>
-                <p className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
+                <p className="text-2xl font-display font-extrabold text-slate-900 ">
                   {kpi.value}
                 </p>
               </div>
@@ -323,7 +388,7 @@ export function AdminDashboardPage() {
           </div>
 
           <div className="glass-card rounded-2xl p-6">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+            <h2 className="text-base font-bold text-slate-900  mb-4">
               Vocabulary Distribution by Category
             </h2>
             <div className="h-64 w-full">
@@ -340,13 +405,13 @@ export function AdminDashboardPage() {
           </div>
 
           <div className="glass-card rounded-2xl p-6 overflow-x-auto">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+            <h2 className="text-base font-bold text-slate-900  flex items-center gap-2 mb-4">
               <Users className="w-5 h-5 text-indigo-500" />
               Enrolled Students ({students.length})
             </h2>
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <tr className="border-b border-slate-200  text-slate-500">
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Email</th>
                   <th className="py-2 pr-4">Level</th>
@@ -355,7 +420,7 @@ export function AdminDashboardPage() {
                   <th className="py-2">Streak</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 ">
                 {students.map(
                   (s: {
                     _id: string;
@@ -394,13 +459,13 @@ export function AdminDashboardPage() {
               placeholder="Word (e.g. Horizon)"
               value={newWord.word}
               onChange={(e) => setNewWord({ ...newWord, word: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={newWord.category}
                 onChange={(e) => setNewWord({ ...newWord, category: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs font-semibold"
               >
                 {VOCAB_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -411,7 +476,7 @@ export function AdminDashboardPage() {
               <select
                 value={newWord.level}
                 onChange={(e) => setNewWord({ ...newWord, level: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs font-semibold"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -423,18 +488,18 @@ export function AdminDashboardPage() {
               placeholder="Meaning"
               value={newWord.meaning}
               onChange={(e) => setNewWord({ ...newWord, meaning: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Example sentence"
               value={newWord.exampleSentence}
               onChange={(e) => setNewWord({ ...newWord, exampleSentence: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <button
               type="button"
-              disabled={!newWord.word || !newWord.meaning || createVocabMutation.isPending}
+              disabled={!newWord.word.trim() || newWord.meaning.trim().length < 3 || newWord.exampleSentence.trim().length < 3 || createVocabMutation.isPending}
               onClick={() => createVocabMutation.mutate()}
               className="w-full py-2.5 rounded-xl gradient-primary text-white text-xs font-bold disabled:opacity-50"
             >
@@ -449,7 +514,7 @@ export function AdminDashboardPage() {
             {(vocabQuery.data?.vocabulary || []).map((v) => (
               <div
                 key={v._id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 "
               >
                 <div className="min-w-0">
                   <p className="font-bold text-sm truncate">
@@ -462,8 +527,21 @@ export function AdminDashboardPage() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => setEditTarget({
+                    kind: 'vocabulary',
+                    id: v._id,
+                    heading: `Edit ${v.word}`,
+                    fields: { word: v.word, meaning: v.meaning, exampleSentence: v.exampleSentence },
+                  })}
+                  className="admin-edit-button"
+                  aria-label={`Edit ${v.word}`}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => deleteVocabMutation.mutate(v._id)}
-                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 "
                   aria-label={`Delete ${v.word}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -486,20 +564,20 @@ export function AdminDashboardPage() {
               placeholder="Quiz Title"
               value={newQuiz.title}
               onChange={(e) => setNewQuiz({ ...newQuiz, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Short description"
               value={newQuiz.description}
               onChange={(e) => setNewQuiz({ ...newQuiz, description: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={newQuiz.level}
                 onChange={(e) => setNewQuiz({ ...newQuiz, level: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs font-semibold"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -508,7 +586,7 @@ export function AdminDashboardPage() {
               <select
                 value={newQuiz.difficulty}
                 onChange={(e) => setNewQuiz({ ...newQuiz, difficulty: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs font-semibold"
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -520,7 +598,7 @@ export function AdminDashboardPage() {
               placeholder="Question prompt"
               value={newQuiz.questionText}
               onChange={(e) => setNewQuiz({ ...newQuiz, questionText: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -528,14 +606,14 @@ export function AdminDashboardPage() {
                 placeholder="Option 1"
                 value={newQuiz.option1}
                 onChange={(e) => setNewQuiz({ ...newQuiz, option1: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs"
               />
               <input
                 type="text"
                 placeholder="Option 2"
                 value={newQuiz.option2}
                 onChange={(e) => setNewQuiz({ ...newQuiz, option2: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs"
               />
             </div>
             <input
@@ -543,18 +621,18 @@ export function AdminDashboardPage() {
               placeholder="Correct Answer (exact match)"
               value={newQuiz.correctAnswer}
               onChange={(e) => setNewQuiz({ ...newQuiz, correctAnswer: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Explanation"
               value={newQuiz.explanation}
               onChange={(e) => setNewQuiz({ ...newQuiz, explanation: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <button
               type="button"
-              disabled={!newQuiz.title || !newQuiz.questionText || createQuizMutation.isPending}
+              disabled={newQuiz.title.trim().length < 3 || newQuiz.description.trim().length < 3 || newQuiz.questionText.trim().length < 3 || quizOptions.length < 2 || !newQuiz.correctAnswer.trim() || newQuiz.explanation.trim().length < 3 || createQuizMutation.isPending}
               onClick={() => createQuizMutation.mutate()}
               className="w-full py-2.5 rounded-xl gradient-primary text-white text-xs font-bold disabled:opacity-50"
             >
@@ -569,7 +647,7 @@ export function AdminDashboardPage() {
             {(quizzesQuery.data?.quizzes || []).map((q) => (
               <div
                 key={q._id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 "
               >
                 <div className="min-w-0">
                   <p className="font-bold text-sm truncate">
@@ -582,8 +660,30 @@ export function AdminDashboardPage() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => setEditTarget({
+                    kind: 'quiz',
+                    id: q._id,
+                    heading: `Edit ${q.title}`,
+                    fields: {
+                      title: q.title,
+                      description: q.description,
+                      topic: q.topic,
+                      questionText: q.questions[0]?.questionText || '',
+                      answerOptions: q.questions[0]?.options.join(' | ') || '',
+                      correctAnswer: q.questions[0]?.correctAnswer || '',
+                      explanation: q.questions[0]?.explanation || '',
+                    },
+                    questions: q.questions,
+                  })}
+                  className="admin-edit-button"
+                  aria-label={`Edit ${q.title}`}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => deleteQuizMutation.mutate(q._id)}
-                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 "
                   aria-label={`Delete ${q.title}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -606,42 +706,42 @@ export function AdminDashboardPage() {
               placeholder="Stage #"
               value={newStage.stageNumber}
               onChange={(e) => setNewStage({ ...newStage, stageNumber: Number(e.target.value) })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Stage Title"
               value={newStage.title}
               onChange={(e) => setNewStage({ ...newStage, title: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Theme"
               value={newStage.theme}
               onChange={(e) => setNewStage({ ...newStage, theme: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Description"
               value={newStage.description}
               onChange={(e) => setNewStage({ ...newStage, description: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Clue text"
               value={newStage.clueText}
               onChange={(e) => setNewStage({ ...newStage, clueText: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Question"
               value={newStage.question}
               onChange={(e) => setNewStage({ ...newStage, question: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -649,14 +749,14 @@ export function AdminDashboardPage() {
                 placeholder="Option 1"
                 value={newStage.option1}
                 onChange={(e) => setNewStage({ ...newStage, option1: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs"
               />
               <input
                 type="text"
                 placeholder="Option 2"
                 value={newStage.option2}
                 onChange={(e) => setNewStage({ ...newStage, option2: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+                className="px-3 py-2 rounded-xl bg-white  border border-slate-200  text-xs"
               />
             </div>
             <input
@@ -664,25 +764,25 @@ export function AdminDashboardPage() {
               placeholder="Correct Answer"
               value={newStage.correctAnswer}
               onChange={(e) => setNewStage({ ...newStage, correctAnswer: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Hint"
               value={newStage.hint}
               onChange={(e) => setNewStage({ ...newStage, hint: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <input
               type="text"
               placeholder="Treasure Item Name"
               value={newStage.treasureItemName}
               onChange={(e) => setNewStage({ ...newStage, treasureItemName: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              className="w-full px-3 py-2 rounded-xl bg-white  border border-slate-200  text-sm"
             />
             <button
               type="button"
-              disabled={!newStage.title || !newStage.question || createStageMutation.isPending}
+              disabled={newStage.title.trim().length < 2 || newStage.theme.trim().length < 2 || newStage.description.trim().length < 3 || newStage.clueText.trim().length < 3 || newStage.question.trim().length < 3 || stageOptions.length < 2 || !newStage.correctAnswer.trim() || newStage.hint.trim().length < 2 || newStage.treasureItemName.trim().length < 2 || createStageMutation.isPending}
               onClick={() => createStageMutation.mutate()}
               className="w-full py-2.5 rounded-xl gradient-primary text-white text-xs font-bold disabled:opacity-50"
             >
@@ -697,7 +797,7 @@ export function AdminDashboardPage() {
             {(treasureQuery.data?.stages || []).map((st) => (
               <div
                 key={st._id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 "
               >
                 <div className="min-w-0">
                   <p className="font-bold text-sm truncate">
@@ -710,8 +810,31 @@ export function AdminDashboardPage() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => setEditTarget({
+                    kind: 'treasure',
+                    id: st._id,
+                    heading: `Edit stage ${st.stageNumber}`,
+                    fields: {
+                      title: st.title,
+                      theme: st.theme,
+                      description: st.description,
+                      clueText: st.clueText,
+                      question: st.question,
+                      options: st.options.join(' | '),
+                      correctAnswer: st.correctAnswer,
+                      hint: st.hint,
+                      treasureItemName: st.treasureItemName,
+                    },
+                  })}
+                  className="admin-edit-button"
+                  aria-label={`Edit stage ${st.stageNumber}`}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => deleteStageMutation.mutate(st._id)}
-                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                  className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 "
                   aria-label={`Delete stage ${st.stageNumber}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -721,6 +844,30 @@ export function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      {editTarget && <div className="shared-modal-backdrop" onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setEditTarget(null);
+      }}>
+        <section className="shared-modal" role="dialog" aria-modal="true" aria-labelledby="edit-content-title">
+          <button type="button" className="shared-modal-close" onClick={() => setEditTarget(null)} aria-label="Close edit content"><X size={18} /></button>
+          <span className="eyebrow">CONTENT EDITOR</span>
+          <h2 id="edit-content-title">{editTarget.heading}</h2>
+          <div className="edit-fields">
+            {Object.entries(editTarget.fields).map(([key, value]) => <label key={key}>
+              <span>{key.replace(/([A-Z])/g, ' $1').replace(/^./, (letter) => letter.toUpperCase())}</span>
+              {key === 'description' || key === 'meaning' || key === 'exampleSentence' || key === 'clueText' || key === 'question' || key === 'hint'
+                ? <textarea rows={3} value={value} onChange={(event) => setEditTarget({ ...editTarget, fields: { ...editTarget.fields, [key]: event.target.value } })} />
+                : <input value={value} onChange={(event) => setEditTarget({ ...editTarget, fields: { ...editTarget.fields, [key]: event.target.value } })} />}
+            </label>)}
+          </div>
+          <div className="shared-modal-actions">
+            <button type="button" className="button-secondary" onClick={() => setEditTarget(null)}>Cancel</button>
+            <button type="button" className="button-primary" disabled={updateContentMutation.isPending} onClick={() => updateContentMutation.mutate(editTarget)}>
+              <Save size={16} /> {updateContentMutation.isPending ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }

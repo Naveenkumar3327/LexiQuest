@@ -1,207 +1,91 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  BookOpen,
-  Compass,
-  Map,
-  Mic,
-  Moon,
-  Sparkles,
-  Sun,
-  Trophy,
-  Zap,
-} from 'lucide-react';
-import { useThemeStore } from '../store/themeStore';
+import { ArrowRight, BookOpen, Compass, Map, Mic, Sparkles, Trophy } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 
 const features = [
-  {
-    icon: BookOpen,
-    title: '108+ Picture Vocabulary Cards',
-    desc: 'Explore 12 colorful categories with local illustrations, phonetics, and instant audio.',
-    gradient: 'from-indigo-500 to-violet-500',
-  },
-  {
-    icon: Sparkles,
-    title: 'Adaptive Learning Engine',
-    desc: 'Rule-based difficulty adjusts automatically based on your quiz accuracy and weak topics.',
-    gradient: 'from-violet-500 to-fuchsia-500',
-  },
-  {
-    icon: Map,
-    title: '10-Stage Treasure Hunt',
-    desc: 'Solve riddles, scrambles, and clues across an interactive island map to unlock treasures.',
-    gradient: 'from-sky-500 to-indigo-500',
-  },
-  {
-    icon: Mic,
-    title: 'Browser Speaking Lab',
-    desc: 'Practice speaking aloud with built-in Web Speech synthesis and recognition feedback.',
-    gradient: 'from-emerald-500 to-sky-500',
-  },
-  {
-    icon: Compass,
-    title: '21+ Interactive Quizzes',
-    desc: 'Picture-match, fill-in-the-blank, and multiple-choice challenges with explanations.',
-    gradient: 'from-amber-500 to-orange-500',
-  },
-  {
-    icon: Trophy,
-    title: 'XP, Streaks & Badges',
-    desc: 'Build daily streaks, complete challenges, unlock achievements, and climb the leaderboard.',
-    gradient: 'from-pink-500 to-rose-500',
-  },
+  { icon: BookOpen, title: 'Picture vocabulary', count: '108+ cards', detail: 'See a word, hear it aloud, and practise it in a sentence.' },
+  { icon: Sparkles, title: 'An adaptive path', count: '3 learning levels', detail: 'Recommendations follow your real quiz results and topic strengths.' },
+  { icon: Map, title: 'Treasure Hunt', count: '10 stages', detail: 'Follow the island route, solve each clue, and collect its reward.' },
+  { icon: Mic, title: 'Speaking practice', count: 'Browser voice tools', detail: 'Listen to a prompt, speak it, then review your transcript feedback.' },
+  { icon: Compass, title: 'Interactive quizzes', count: '21+ quizzes', detail: 'Try picture match, fill in the blank, and multiple choice questions.' },
+  { icon: Trophy, title: 'Progress that lasts', count: 'XP and streaks', detail: 'Track lessons, daily challenges, achievements, and quiz results.' },
 ];
 
 export function LandingPage() {
-  const { darkMode, toggleDarkMode } = useThemeStore();
-  const user = useAuthStore((s) => s.user);
+  const user = useAuthStore((state) => state.user);
+  const startPath = user ? '/dashboard' : '/register';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-sky-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/60">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-white/75 dark:bg-slate-950/75 backdrop-blur-xl border-b border-indigo-100/70 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-white text-xl shadow-md">
-              🦉
-            </div>
-            <span className="font-display font-extrabold text-xl gradient-text">LexiQuest</span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={toggleDarkMode}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-slate-700 transition"
-              aria-label="Toggle color theme"
-            >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            {user ? (
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl gradient-primary text-white text-sm font-bold shadow-md hover:opacity-95 transition"
-              >
-                Go to Dashboard
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl gradient-primary text-white text-sm font-bold shadow-md hover:opacity-95 transition"
-                >
-                  Start Free
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+    <div className="landing-page">
+      <header className="landing-nav">
+        <Link to="/" className="landing-brand" aria-label="LexiQuest home">
+          <img src="/images/lexiquest-logo.png" alt="LexiQuest" />
+        </Link>
+        <nav aria-label="Main navigation">
+          <a href="#journey">The journey</a>
+          {user ? <Link className="button-primary button-small" to="/dashboard">Open atlas <ArrowRight size={16} /></Link> : <>
+            <Link to="/login">Sign in</Link>
+            <Link className="button-primary button-small" to="/register">Start learning <ArrowRight size={16} /></Link>
+          </>}
+        </nav>
       </header>
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-5">
-              <Zap className="w-3.5 h-3.5" />
-              100% Local MERN Educational Adventure
+      <main>
+        <section className="landing-hero">
+          <motion.div className="landing-copy" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <span className="eyebrow"><Map size={16} /> The Word Atlas</span>
+            <h1>Learn English by <em>finding your way.</em></h1>
+            <p>Explore vocabulary, lessons, speaking, and quizzes. Each completed step adds a new place to your learning map.</p>
+            <div className="landing-actions">
+              <Link to={startPath} className="button-primary button-large">{user ? 'Continue learning' : 'Begin your journey'} <ArrowRight size={19} /></Link>
+              <a className="button-secondary button-large" href="#journey">See how it works</a>
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-6">
-              Learn English Through{' '}
-              <span className="gradient-text">Games, Quests &amp; Voice</span>
-            </h1>
-            <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-xl leading-relaxed">
-              Level up from Beginner Explorer to Advanced Wordsmith with picture vocabulary,
-              adaptive quizzes, browser speech practice, and a 10-stage Treasure Hunt map.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link
-                to={user ? '/dashboard' : '/register'}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-primary text-white font-bold shadow-glow hover:scale-[1.02] transition"
-              >
-                {user ? 'Continue Learning' : 'Create Student Account'}
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl glass-card font-bold text-slate-800 dark:text-slate-100 hover:border-indigo-400 transition"
-              >
-                Demo Sign In
-              </Link>
-            </div>
+            <div className="landing-proof"><span>Picture words</span><span>Real progress</span><span>Small daily steps</span></div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="relative"
-          >
-            <div className="glass-card rounded-3xl p-4 sm:p-6">
-              <img
-                src="/images/hero-illustration.svg"
-                alt="LexiQuest gamified English learning preview"
-                className="w-full h-auto rounded-2xl"
-              />
+          <motion.div className="landing-map-card" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.08 }}>
+            <div className="map-card-heading"><div><span className="eyebrow">Your learning world</span><h2>One path, many discoveries</h2></div><span className="map-card-compass" aria-hidden="true">N</span></div>
+            <div className="landing-map" role="img" aria-label="Illustrated preview of a route through vocabulary, lessons, speaking, and quizzes">
+              <svg viewBox="0 0 660 390" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+                <path className="map-contour contour-one" d="M-5 75c65-54 119-49 174-12s87 53 139 15 102-41 141-9 95 49 225-4" />
+                <path className="map-contour contour-two" d="M-8 314c79-47 124-36 169 0s105 52 163 13 95-50 151-13 103 49 194-5" />
+                <path className="map-trail" d="M42 288C111 300 104 167 200 190s84 100 161 43 73-137 161-113 94 3 105-51" />
+                <g className="map-pin pin-words"><circle r="30" /><text y="5">Words</text></g>
+                <g className="map-pin pin-lessons"><circle r="30" /><text y="5">Lessons</text></g>
+                <g className="map-pin pin-speaking"><circle r="30" /><text y="5">Speaking</text></g>
+                <g className="map-pin pin-quizzes"><circle r="30" /><text y="5">Quizzes</text></g>
+                <g className="map-pin pin-next"><circle r="13" /><path d="M0 -7v14M-7 0h14" /></g>
+              </svg>
+              <span className="map-caption map-caption-one">Picture Valley</span>
+              <span className="map-caption map-caption-two">Echo Cliffs</span>
+              <span className="map-caption map-caption-three">Wordsmith Ridge</span>
             </div>
+            <div className="map-card-foot"><span><i className="status-dot" /> A new place is waiting</span><Link to={startPath}>Explore <ArrowRight size={15} /></Link></div>
           </motion.div>
-        </div>
-      </section>
+        </section>
 
-      {/* Features Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-3xl font-display font-extrabold text-slate-900 dark:text-white mb-3">
-            Everything You Need to Build Fluency
-          </h2>
-          <p className="text-slate-600 dark:text-slate-300">
-            Designed for active daily engagement across visual, auditory, and interactive challenges.
-          </p>
-        </div>
+        <section className="journey-section" id="journey">
+          <div className="section-heading"><span className="eyebrow">How the journey works</span><h2>Learn it. Try it. Mark the map.</h2><p>Short activities connect into a clear path, so you always know what comes next.</p></div>
+          <div className="journey-steps">
+            <article><span className="step-number">01</span><h3>Choose a place</h3><p>Start with a level and a lesson that fits your progress.</p></article>
+            <article><span className="step-number">02</span><h3>Practise a skill</h3><p>Learn words, answer quizzes, or speak a sentence aloud.</p></article>
+            <article><span className="step-number">03</span><h3>See how far you’ve come</h3><p>Your lessons, rewards, and achievements are saved to your profile.</p></article>
+          </div>
+        </section>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((f, idx) => {
-            const Icon = f.icon;
-            return (
-              <motion.div
-                key={f.title}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.05 }}
-                className="glass-card rounded-2xl p-6 hover:-translate-y-1 transition"
-              >
-                <div
-                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${f.gradient} text-white flex items-center justify-center mb-4 shadow-md`}
-                >
-                  <Icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                  {f.title}
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {f.desc}
-                </p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
+        <section className="features-section" aria-labelledby="features-heading">
+          <div className="section-heading"><span className="eyebrow">Explore the atlas</span><h2 id="features-heading">Every skill has a place.</h2><p>Use the tools already in your learning path, whenever you are ready for them.</p></div>
+          <div className="feature-grid">
+            {features.map(({ icon: Icon, title, count, detail }) => <article className="feature-card" key={title}>
+              <div className="feature-icon"><Icon size={22} /></div><span className="feature-count">{count}</span><h3>{title}</h3><p>{detail}</p>
+            </article>)}
+          </div>
+        </section>
+
+        <section className="landing-cta"><div><span className="eyebrow">Your next step starts here</span><h2>Make a little progress today.</h2></div><Link to={startPath} className="button-reward button-large">{user ? 'Go to your atlas' : 'Create your account'} <ArrowRight size={19} /></Link></section>
+      </main>
+      <footer className="landing-footer"><img src="/images/lexiquest-logo.png" alt="LexiQuest" /><span>Explore words. Build confidence. Keep going.</span></footer>
     </div>
   );
 }

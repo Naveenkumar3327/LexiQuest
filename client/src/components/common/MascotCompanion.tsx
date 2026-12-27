@@ -59,10 +59,10 @@ export function MascotCompanion({
         🦉
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 ">
           Lexi Owl Guide
         </p>
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
+        <p className="text-sm font-medium text-slate-700  truncate">
           {message}
         </p>
       </div>
